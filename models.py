@@ -1,61 +1,62 @@
-import numpy as np
 import pandas as pd
-import matplotlib.pyplot as plt
-import seaborn as  sns
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import LabelEncoder
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import accuracy_score
 
-
+# Raw data
 data = [
-    {"customerID": "7590-VHVEG", "gender": "Female", "SeniorCitizen": 0, "Partner": "Yes", "Dependents": "No", "tenure": 1, "PhoneService": "No", "InternetService": "DSL", "Contract": "Month-to-month", "PaymentMethod": "Electronic check", "MonthlyCharges": 29.85, "TotalCharges": 29.85, "Churn": "No"},
-    
-    {"customerID": "5575-GNVDE", "gender": "Male", "SeniorCitizen": 0, "Partner": "No", "Dependents": "No", "tenure": 34, "PhoneService": "Yes", "InternetService": "DSL", "Contract": "One year", "PaymentMethod": "Mailed check", "MonthlyCharges": 56.95, "TotalCharges": 1889.50, "Churn": "No"},
-    
-    {"customerID": "3668-QPYBK", "gender": "Male", "SeniorCitizen": 0, "Partner": "No", "Dependents": "No", "tenure": 2, "PhoneService": "Yes", "InternetService": "DSL", "Contract": "Month-to-month", "PaymentMethod": "Mailed check", "MonthlyCharges": 53.85, "TotalCharges": 108.15, "Churn": "Yes"},
-    
-    {"customerID": "7795-CFOCW", "gender": "Male", "SeniorCitizen": 0, "Partner": "No", "Dependents": "No", "tenure": 45, "PhoneService": "No", "InternetService": "Fiber optic", "Contract": "One year", "PaymentMethod": "Bank transfer", "MonthlyCharges": 42.30, "TotalCharges": 1840.75, "Churn": "No"},
-    
-    {"customerID": "9237-HQITU", "gender": "Female", "SeniorCitizen": 0, "Partner": "No", "Dependents": "No", "tenure": 2, "PhoneService": "Yes", "InternetService": "Fiber optic", "Contract": "Month-to-month", "PaymentMethod": "Electronic check", "MonthlyCharges": 70.70, "TotalCharges": 151.65, "Churn": "Yes"},
-    
-    {"customerID": "9305-CDSKC", "gender": "Female", "SeniorCitizen": 0, "Partner": "No", "Dependents": "No", "tenure": 8, "PhoneService": "Yes", "InternetService": "Fiber optic", "Contract": "Month-to-month", "PaymentMethod": "Electronic check", "MonthlyCharges": 99.65, "TotalCharges": 820.50, "Churn": "Yes"},
-    
-    {"customerID": "1452-KNGVK", "gender": "Male", "SeniorCitizen": 1, "Partner": "Yes", "Dependents": "Yes", "tenure": 60, "PhoneService": "Yes", "InternetService": "DSL", "Contract": "Two year", "PaymentMethod": "Credit card", "MonthlyCharges": 89.10, "TotalCharges": 5450.55, "Churn": "No"},
-    
-    {"customerID": "6713-OKOMC", "gender": "Female", "SeniorCitizen": 0, "Partner": "No", "Dependents": "No", "tenure": 10, "PhoneService": "Yes", "InternetService": "DSL", "Contract": "Month-to-month", "PaymentMethod": "Electronic check", "MonthlyCharges": 29.75, "TotalCharges": 301.90, "Churn": "Yes"}
+    {"Gender": "Male", "Married": "Yes", "Dependents": 0, "Education": "Graduate", "Self_Employed": "No", "ApplicantIncome": 5000, "CoapplicantIncome": 0, "LoanAmount": 200, "Loan_Amount_Term": 360, "Credit_History": 1, "Property_Area": "Urban", "Loan_Status": "Y"},
+    {"Gender": "Female", "Married": "No", "Dependents": 0, "Education": "Not Graduate", "Self_Employed": "No", "ApplicantIncome": 3000, "CoapplicantIncome": 1500, "LoanAmount": 100, "Loan_Amount_Term": 360, "Credit_History": 1, "Property_Area": "Rural", "Loan_Status": "N"},
+    {"Gender": "Male", "Married": "Yes", "Dependents": 1, "Education": "Graduate", "Self_Employed": "Yes", "ApplicantIncome": 4000, "CoapplicantIncome": 0, "LoanAmount": 150, "Loan_Amount_Term": 360, "Credit_History": 0, "Property_Area": "Semiurban", "Loan_Status": "N"},
+    {"Gender": "Female", "Married": "Yes", "Dependents": 2, "Education": "Graduate", "Self_Employed": "No", "ApplicantIncome": 6000, "CoapplicantIncome": 0, "LoanAmount": 250, "Loan_Amount_Term": 360, "Credit_History": 1, "Property_Area": "Urban", "Loan_Status": "Y"},
+    {"Gender": "Male", "Married": "No", "Dependents": 0, "Education": "Not Graduate", "Self_Employed": "No", "ApplicantIncome": 3500, "CoapplicantIncome": 1200, "LoanAmount": 120, "Loan_Amount_Term": 180, "Credit_History": 0, "Property_Area": "Rural", "Loan_Status": "N"},
 ]
-
 
 df = pd.DataFrame(data)
 
 
-#data cleaning
-
-df.drop("customerID", axis=1, inplace=True)
-
-#convert carerigal to numerical
-
-df = pd.get_dummies(df, drop_first=True)
+le = LabelEncoder()
+for col in ["Gender", "Married", "Education", "Self_Employed", "Property_Area", "Loan_Status"]:
+    df[col] = le.fit_transform(df[col])
 
 
+x = df.drop("Loan_Status", axis=1)
+y = df["Loan_Status"]
 
-x = df.drop("Churn_Yes", axis=1)
-y = df["Churn_Yes"]
 
+x_train,x_test,y_train,y_test = train_test_split(x,y, test_size=0.01, random_state=42)
 
-from sklearn.model_selection import train_test_split
-x_train,x_test,y_train,y_test = train_test_split(x,y, test_size=0.2, random_state=42)
-
-from sklearn.ensemble import RandomForestClassifier
-model = RandomForestClassifier()
+model = LogisticRegression()
 model.fit(x_train,y_train)
 
 y_pred = model.predict(x_test)
-print(y_pred)
 
+print("predicted data:", y_pred)
 
-from sklearn.metrics import accuracy_score
 
 acc = accuracy_score(y_test,y_pred)
-print(acc)
+print("accuracy:", acc)
 
-sns.countplot(x="Churn", data=pd.DataFrame(data))
-plt.title("churn distribution")
-plt.show()
+
+
+new_application = pd.DataFrame([{
+    "Gender": "Male",
+    "Married": "No",
+    "Dependents": 0,
+    "Education": "Graduate",
+    "Self_Employed": "No",
+    "ApplicantIncome": 4000,
+    "CoapplicantIncome": 0,
+    "LoanAmount": 150,
+    "Loan_Amount_Term": 360,
+    "Credit_History": 1,
+    "Property_Area": "Urban"
+}])
+
+
+for col in ["Gender", "Married", "Education", "Self_Employed", "Property_Area"]:
+    new_application[col] = le.fit_transform(new_application[col])
+
+prediction = model.predict(new_application)
+print("loan approved" if prediction[0] == 1 else "loan rejected")
