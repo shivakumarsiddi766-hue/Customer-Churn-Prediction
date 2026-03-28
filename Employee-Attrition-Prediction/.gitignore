@@ -1,0 +1,10 @@
+# Ignore large ML files
+*.safetensors
+*.h5
+*.pt
+*.zip
+*.tar.gz
+
+# Ignore dataset folders if needed
+data/
+.env
