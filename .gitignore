@@ -7,3 +7,4 @@
 
 # Ignore dataset folders if needed
 data/
+.env
