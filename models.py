@@ -1,62 +1,45 @@
+# Raw employee dataset
+data = [
+    {"EmployeeID": 1, "Age": 28, "Department": "Sales", "JobSatisfaction": 3, "YearsAtCompany": 2, "Attrition": 0},
+    {"EmployeeID": 2, "Age": 45, "Department": "HR", "JobSatisfaction": 2, "YearsAtCompany": 10, "Attrition": 1},
+    {"EmployeeID": 3, "Age": 30, "Department": "IT", "JobSatisfaction": 4, "YearsAtCompany": 5, "Attrition": 0},
+    {"EmployeeID": 4, "Age": 25, "Department": "Sales", "JobSatisfaction": 1, "YearsAtCompany": 1, "Attrition": 1},
+    {"EmployeeID": 5, "Age": 50, "Department": "Finance", "JobSatisfaction": 3, "YearsAtCompany": 20, "Attrition": 0},
+    {"EmployeeID": 6, "Age": 38, "Department": "IT", "JobSatisfaction": 2, "YearsAtCompany": 8, "Attrition": 1},
+]
+
 import pandas as pd
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import LabelEncoder
-from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import accuracy_score
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import accuracy_score, confusion_matrix
 
-# Raw data
-data = [
-    {"Gender": "Male", "Married": "Yes", "Dependents": 0, "Education": "Graduate", "Self_Employed": "No", "ApplicantIncome": 5000, "CoapplicantIncome": 0, "LoanAmount": 200, "Loan_Amount_Term": 360, "Credit_History": 1, "Property_Area": "Urban", "Loan_Status": "Y"},
-    {"Gender": "Female", "Married": "No", "Dependents": 0, "Education": "Not Graduate", "Self_Employed": "No", "ApplicantIncome": 3000, "CoapplicantIncome": 1500, "LoanAmount": 100, "Loan_Amount_Term": 360, "Credit_History": 1, "Property_Area": "Rural", "Loan_Status": "N"},
-    {"Gender": "Male", "Married": "Yes", "Dependents": 1, "Education": "Graduate", "Self_Employed": "Yes", "ApplicantIncome": 4000, "CoapplicantIncome": 0, "LoanAmount": 150, "Loan_Amount_Term": 360, "Credit_History": 0, "Property_Area": "Semiurban", "Loan_Status": "N"},
-    {"Gender": "Female", "Married": "Yes", "Dependents": 2, "Education": "Graduate", "Self_Employed": "No", "ApplicantIncome": 6000, "CoapplicantIncome": 0, "LoanAmount": 250, "Loan_Amount_Term": 360, "Credit_History": 1, "Property_Area": "Urban", "Loan_Status": "Y"},
-    {"Gender": "Male", "Married": "No", "Dependents": 0, "Education": "Not Graduate", "Self_Employed": "No", "ApplicantIncome": 3500, "CoapplicantIncome": 1200, "LoanAmount": 120, "Loan_Amount_Term": 180, "Credit_History": 0, "Property_Area": "Rural", "Loan_Status": "N"},
-]
 
 df = pd.DataFrame(data)
 
-
 le = LabelEncoder()
-for col in ["Gender", "Married", "Education", "Self_Employed", "Property_Area", "Loan_Status"]:
-    df[col] = le.fit_transform(df[col])
+df["Department"] = le.fit_transform(df["Department"])
+
+# Features and target
+X = df[["Age", "Department", "JobSatisfaction", "YearsAtCompany"]]
+y = df["Attrition"]
+
+# Split dataset
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42)
 
 
-x = df.drop("Loan_Status", axis=1)
-y = df["Loan_Status"]
+model = RandomForestClassifier(n_estimators=100, random_state=42)
+model.fit(X_train,y_train)
 
-
-x_train,x_test,y_train,y_test = train_test_split(x,y, test_size=0.01, random_state=42)
-
-model = LogisticRegression()
-model.fit(x_train,y_train)
-
-y_pred = model.predict(x_test)
-
-print("predicted data:", y_pred)
-
-
-acc = accuracy_score(y_test,y_pred)
-print("accuracy:", acc)
+y_pred = model.predict(X_test)
 
 
 
-new_application = pd.DataFrame([{
-    "Gender": "Male",
-    "Married": "No",
-    "Dependents": 0,
-    "Education": "Graduate",
-    "Self_Employed": "No",
-    "ApplicantIncome": 4000,
-    "CoapplicantIncome": 0,
-    "LoanAmount": 150,
-    "Loan_Amount_Term": 360,
-    "Credit_History": 1,
-    "Property_Area": "Urban"
-}])
+print(f"Accuracy: {accuracy_score(y_test, y_pred)*100:.2f}%")
+print("Confusion Matrix:")
+print(confusion_matrix(y_test, y_pred))
 
-
-for col in ["Gender", "Married", "Education", "Self_Employed", "Property_Area"]:
-    new_application[col] = le.fit_transform(new_application[col])
-
-prediction = model.predict(new_application)
-print("loan approved" if prediction[0] == 1 else "loan rejected")
+# Test new employee
+new_employee = pd.DataFrame([{"Age": 29, "Department": le.transform(["Sales"])[0], "JobSatisfaction": 2, "YearsAtCompany": 3}])
+prediction = model.predict(new_employee)
+print("Employee likely to leave!" if prediction[0]==1 else "Employee likely to stay!")
